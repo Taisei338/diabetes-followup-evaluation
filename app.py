@@ -8,27 +8,22 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title(
-    "退院後フォローの確認枠を比較する"
-)
-st.caption(
-    "Follow-up capacity comparison"
-)
+st.title("Post-Discharge Follow-up Capacity")
 
 st.warning(
-    "研究用デモです。新しい患者の予測や、"
-    "実際の診療・フォロー対象の決定には使用しません。"
+    "Research demo only. Do not use this application to predict "
+    "outcomes for new patients or make clinical decisions."
 )
 
 st.write(
-    "過去の糖尿病患者の入院記録を使い、"
-    "確認枠を変えた場合の評価結果を比較します。"
+    "Explore how review capacity affects the number of recorded "
+    "readmissions selected from historical hospital data."
 )
 
 st.caption(
-    "患者単位の3分割で評価しました。患者ごとに過去の"
-    "入院記録をランダムに1件選んだ探索的分析です。"
-    "この画面は計算済みの結果を表示しています。"
+    "This dashboard displays precomputed results from an exploratory "
+    "patient-level, three-fold evaluation. One historical admission "
+    "record was randomly selected for each patient."
 )
 
 results = {
@@ -61,7 +56,7 @@ results = {
 positive_patients = 2574
 
 capacity = st.select_slider(
-    "確認枠 / Follow-up capacity",
+    "Review capacity",
     options=[5, 10, 20, 30],
     value=20,
     format_func=lambda value: f"{value}%",
@@ -71,15 +66,15 @@ selected = results[capacity]["selected"]
 
 methods = [
     (
-        "ランダム選択：期待値",
+        "Random selection: expected value",
         results[capacity]["random"],
     ),
     (
-        "単純ルール：同点処理の平均",
+        "Simple rule: average over tie-breaking runs",
         results[capacity]["simple"],
     ),
     (
-        "勾配ブースティング",
+        "Gradient boosting",
         results[capacity]["model"],
     ),
 ]
@@ -89,18 +84,18 @@ rows = []
 for method_name, detected in methods:
     rows.append(
         {
-            "方法": method_name,
-            "確認患者数": selected,
-            "検出患者数": detected,
-            "見逃し患者数": (
+            "Method": method_name,
+            "Patients selected": selected,
+            "Readmissions detected": detected,
+            "Readmissions missed": (
                 positive_patients - detected
             ),
-            "検出割合_%": (
+            "Recall (%)": (
                 detected
                 / positive_patients
                 * 100
             ),
-            "適中率_%": (
+            "Precision (%)": (
                 detected
                 / selected
                 * 100
@@ -110,7 +105,7 @@ for method_name, detected in methods:
 
 comparison = pd.DataFrame(
     rows
-).set_index("方法")
+).set_index("Method")
 
 model_detected = results[capacity]["model"]
 
@@ -129,21 +124,21 @@ model_precision = (
 column_1, column_2, column_3 = st.columns(3)
 
 column_1.metric(
-    "確認患者数",
-    f"{selected:,}人",
+    "Patients selected",
+    f"{selected:,}",
 )
 
 column_2.metric(
-    "モデルの検出割合",
+    "Model recall",
     f"{model_recall:.2f}%",
 )
 
 column_3.metric(
-    "モデルの適中率",
+    "Model precision",
     f"{model_precision:.2f}%",
 )
 
-st.subheader("比較結果 / Comparison")
+st.subheader("Compare selection methods")
 
 st.dataframe(
     comparison.round(2),
@@ -153,36 +148,38 @@ st.dataframe(
 st.bar_chart(
     comparison[
         [
-            "検出割合_%",
-            "適中率_%",
+            "Recall (%)",
+            "Precision (%)",
         ]
     ]
 )
 
 st.caption(
-    "ランダム選択は期待値、単純ルールは"
-    "同点処理を100回行った平均です。"
-    "小数の人数は平均または期待値を表します。"
+    "Random selection is an expected value. The simple-rule results "
+    "are averages over 100 random tie-breaking runs. Decimal patient "
+    "counts represent averages or expected values."
 )
 
-st.subheader("結果の解釈と限界")
+st.subheader("Interpretation and limitations")
 
 st.write(
-    "確認枠を増やすと、選べる再入院記録は増えます。"
-    "一方、確認する患者数も増えます。"
-)
-
-st.write(
-    "この結果は、フォローによって再入院を防げることや、"
-    "実際に必要なスタッフ数を示すものではありません。"
+    "Increasing review capacity selects more recorded readmissions, "
+    "but also increases the number of patients selected for review."
 )
 
 st.write(
-    "データは1999〜2008年の米国の記録です。"
-    "現在の病院や日本の患者への適用は未検証です。"
+    "A patient without a recorded readmission may still need support. "
+    "These results do not show that follow-up prevents readmissions "
+    "or determine the number of staff required."
+)
+
+st.write(
+    "The dataset contains US hospital records from 1999–2008. "
+    "The approach has not been validated for current hospitals "
+    "or patients in other settings."
 )
 
 st.caption(
-    f"画面の実行環境：Streamlit {st.__version__} / "
+    f"Demo environment: Streamlit {st.__version__} / "
     f"pandas {pd.__version__}"
 )
