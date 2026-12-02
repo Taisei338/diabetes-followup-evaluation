@@ -26,6 +26,11 @@ st.caption(
     "record was randomly selected for each patient."
 )
 
+st.caption(
+    "Evaluation cohort: 38,010 patients from the training split. "
+    "Outcome: a recorded readmission less than 30 days after discharge."
+)
+
 results = {
     5: {
         "selected": 1902,
