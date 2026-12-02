@@ -145,14 +145,87 @@ st.dataframe(
     use_container_width=True,
 )
 
-st.bar_chart(
+chart_data = (
     comparison[
         [
             "Recall (%)",
             "Precision (%)",
         ]
     ]
+    .rename(
+        index={
+            "Random selection: expected value": "Random",
+            "Simple rule: average over tie-breaking runs": "Simple rule",
+            "Gradient boosting": "Model",
+        }
+    )
+    .rename_axis("Method")
+    .reset_index()
 )
+
+recall_column, precision_column = st.columns(2)
+
+charts = [
+    (
+        recall_column,
+        "Recall (%)",
+        "#4C78A8",
+    ),
+    (
+        precision_column,
+        "Precision (%)",
+        "#F58518",
+    ),
+]
+
+for column, metric, color in charts:
+    with column:
+        st.markdown(f"**{metric}**")
+
+        st.vega_lite_chart(
+            chart_data,
+            {
+                "mark": {
+                    "type": "bar",
+                    "color": color,
+                },
+                "encoding": {
+                    "x": {
+                        "field": "Method",
+                        "type": "nominal",
+                        "sort": [
+                            "Random",
+                            "Simple rule",
+                            "Model",
+                        ],
+                        "axis": {
+                            "title": None,
+                            "labelAngle": 0,
+                        },
+                    },
+                    "y": {
+                        "field": metric,
+                        "type": "quantitative",
+                        "scale": {
+                            "domain": [0, 100],
+                        },
+                        "title": metric,
+                    },
+                    "tooltip": [
+                        {
+                            "field": "Method",
+                            "type": "nominal",
+                        },
+                        {
+                            "field": metric,
+                            "type": "quantitative",
+                            "format": ".2f",
+                        },
+                    ],
+                },
+            },
+            use_container_width=True,
+        )
 
 st.caption(
     "Random selection is an expected value. The simple-rule results "
